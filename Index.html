@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScribblySara - Smart Note Taking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #6b8cbc;
+            --accent: #ff9e64;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --gray: #95a5a6;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .logo i {
+            color: var(--accent);
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 2rem;
+            position: relative;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 0.7rem 1rem 0.7rem 2.5rem;
+            border: none;
+            border-radius: 30px;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .search-container input:focus {
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .user-actions button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-actions button:hover {
+            color: var(--accent);
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background-color: white;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: var(--transition);
+        }
+
+        .sidebar-section {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .sidebar-section h3 {
+            margin-bottom: 1rem;
+            color: var(--dark);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-section h3 button {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.8rem;
+            background-color: rgba(74, 111, 165, 0.1);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .quick-action-btn:hover {
+            background-color: rgba(74, 111, 165, 0.2);
+        }
+
+        .quick-action-btn i {
+            color: var(--primary);
+            width: 20px;
+        }
+
+        .folder-list, .tag-list {
+            list-style: none;
+        }
+
+        .folder-item, .tag-item {
+            padding: 0.7rem 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            margin-bottom: 5px;
+        }
+
+        .folder-item:hover, .tag-item:hover {
+            background-color: rgba(74, 111, 165, 0.1);
+        }
+
+        .folder-item.active, .tag-item.active {
+            background-color: rgba(74, 111, 165, 0.2);
+            font-weight: bold;
+        }
+
+        .folder-item i, .tag-item i {
+            color: var(--primary);
+            width: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .content-header {
+            padding: 1rem 2rem;
+            background-color: white;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-header h2 {
+            color: var(--dark);
+            font-size: 1.5rem;
+        }
+
+        .content-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(74, 111, 165, 0.1);
+        }
+
+        .notes-container {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            align-content: flex-start;
+        }
+
+        .note-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            border-left: 4px solid var(--primary);
+        }
+
+        .note-card.pinned {
+            border-left-color: var(--accent);
+        }
+
+        .note-card.favorite {
+            border-left-color: var(--warning);
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .note-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .note-actions button {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .note-actions button:hover {
+            color: var(--primary);
+        }
+
+        .note-actions button.favorite:hover {
+            color: var(--warning);
+        }
+
+        .note-actions button.pin:hover {
+            color: var(--accent);
+        }
+
+        .note-content {
+            color: #555;
+            margin-bottom: 1rem;
+            max-height: 120px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 5;
+            -webkit-box-orient: vertical;
+        }
+
+        .note-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 1rem;
+        }
+
+        .tag {
+            background-color: rgba(74, 111, 165, 0.1);
+            color: var(--primary);
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .note-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .note-reminder {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--danger);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            color: var(--dark);
+        }
+
+        .modal-header button {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.2);
+        }
+
+        .form-group textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+
+        .sketch-canvas {
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            background-color: white;
+            cursor: crosshair;
+        }
+
+        .sketch-tools {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .sketch-tools button {
+            padding: 0.5rem 1rem;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            background-color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .sketch-tools button.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray);
+            grid-column: 1 / -1;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #e0e0e0;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background-color: var(--success);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar-section h3 span, 
+            .folder-item span, 
+            .tag-item span,
+            .quick-action-btn span {
+                display: none;
+            }
+            
+            .notes-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-container {
+                margin: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-pen-fancy"></i>
+            <span>ScribblySara</span>
+        </div>
+        <div class="search-container">
+            <i class="fas fa-search"></i>
+            <input type="text" id="search-input" placeholder="Search notes, tags, handwriting...">
+        </div>
+        <div class="user-actions">
+            <button id="theme-toggle"><i class="fas fa-moon"></i></button>
+            <button id="notifications-btn"><i class="fas fa-bell"></i></button>
+            <button id="user-profile"><i class="fas fa-user-circle"></i></button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <h3>Quick Actions</h3>
+                <div class="quick-actions">
+                    <button class="quick-action-btn" id="text-note-btn">
+                        <i class="fas fa-sticky-note"></i>
+                        <span>Text Note</span>
+                    </button>
+                    <button class="quick-action-btn" id="sketch-note-btn">
+                        <i class="fas fa-paint-brush"></i>
+                        <span>Sketch Note</span>
+                    </button>
+                    <button class="quick-action-btn" id="reminder-btn">
+                        <i class="fas fa-bell"></i>
+                        <span>Set Reminder</span>
+                    </button>
+                    <button class="quick-action-btn" id="voice-note-btn">
+                        <i class="fas fa-microphone"></i>
+                        <span>Voice Note</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>
+                    <span>Folders</span>
+                    <button id="new-folder-btn"><i class="fas fa-plus"></i></button>
+                </h3>
+                <ul class="folder-list" id="folder-list">
+                    <li class="folder-item active" data-folder="all">
+                        <i class="fas fa-inbox"></i>
+                        <span>All Notes</span>
+                    </li>
+                    <li class="folder-item" data-folder="favorites">
+                        <i class="fas fa-star"></i>
+                        <span>Favorites</span>
+                    </li>
+                    <li class="folder-item" data-folder="pinned">
+                        <i class="fas fa-thumbtack"></i>
+                        <span>Pinned</span>
+                    </li>
+                    <li class="folder-item" data-folder="reminders">
+                        <i class="fas fa-bell"></i>
+                        <span>Reminders</span>
+                    </li>
+                    <li class="folder-item" data-folder="work">
+                        <i class="fas fa-folder"></i>
+                        <span>Work</span>
+                    </li>
+                    <li class="folder-item" data-folder="personal">
+                        <i class="fas fa-folder"></i>
+                        <span>Personal</span>
+                    </li>
+                    <li class="folder-item" data-folder="ideas">
+                        <i class="fas fa-folder"></i>
+                        <span>Ideas</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>
+                    <span>Tags</span>
+                    <button id="new-tag-btn"><i class="fas fa-plus"></i></button>
+                </h3>
+                <ul class="tag-list" id="tag-list">
+                    <li class="tag-item" data-tag="important">
+                        <i class="fas fa-tag"></i>
+                        <span>Important</span>
+                    </li>
+                    <li class="tag-item" data-tag="to-do">
+                        <i class="fas fa-tag"></i>
+                        <span>To-Do</span>
+                    </li>
+                    <li class="tag-item" data-tag="meeting">
+                        <i class="fas fa-tag"></i>
+                        <span>Meeting</span>
+                    </li>
+                    <li class="tag-item" data-tag="project">
+                        <i class="fas fa-tag"></i>
+                        <span>Project</span>
+                    </li>
+                    <li class="tag-item" data-tag="research">
+                        <i class="fas fa-tag"></i>
+                        <span>Research</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="content-header">
+                <h2 id="current-folder">All Notes</h2>
+                <div class="content-actions">
+                    <button class="btn btn-outline" id="list-view-btn">
+                        <i class="fas fa-list"></i> List View
+                    </button>
+                    <button class="btn btn-outline" id="grid-view-btn">
+                        <i class="fas fa-th"></i> Grid View
+                    </button>
+                    <button class="btn btn-outline" id="sort-btn">
+                        <i class="fas fa-sort"></i> Sort
+                    </button>
+                </div>
+            </div>
+
+            <div class="notes-container" id="notes-container">
+                <!-- Notes will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- New Note Modal -->
+    <div class="modal" id="note-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">New Note</h3>
+                <button id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="note-title">Title</label>
+                    <input type="text" id="note-title" placeholder="Note title">
+                </div>
+                <div class="form-group">
+                    <label for="note-content">Content</label>
+                    <textarea id="note-content" placeholder="Start typing..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="note-tags">Tags</label>
+                    <input type="text" id="note-tags" placeholder="Add tags separated by commas">
+                </div>
+                <div class="form-group">
+                    <label for="note-folder">Folder</label>
+                    <select id="note-folder">
+                        <option value="all">All Notes</option>
+                        <option value="work">Work</option>
+                        <option value="personal">Personal</option>
+                        <option value="ideas">Ideas</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="note-reminder"> Set Reminder
+                    </label>
+                    <input type="datetime-local" id="reminder-date" style="margin-top: 10px; display: none;">
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-outline" id="cancel-note">Cancel</button>
+                    <button class="btn btn-primary" id="save-note">Save Note</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sketch Canvas Modal -->
+    <div class="modal" id="sketch-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Sketch Note</h3>
+                <button id="close-sketch">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="sketch-tools">
+                    <button class="active" data-tool="pen">Pen</button>
+                    <button data-tool="eraser">Eraser</button>
+                    <button data-tool="text">Text</button>
+                    <input type="color" id="color-picker" value="#000000">
+                    <input type="range" id="brush-size" min="1" max="20" value="3">
+                    <span id="brush-size-value">3px</span>
+                </div>
+                <canvas class="sketch-canvas" id="sketch-canvas" width="750" height="500"></canvas>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label for="sketch-title">Sketch Title</label>
+                    <input type="text" id="sketch-title" placeholder="Enter a title for your sketch">
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-outline" id="cancel-sketch">Cancel</button>
+                    <button class="btn btn-primary" id="save-sketch">Save Sketch</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Note saved successfully!</span>
+    </div>
+
+    <script>
+        // Sample data for demonstration
+        const sampleNotes = [
+            {
+                id: 1,
+                title: "Meeting Notes",
+                content: "Discussed project timeline and deliverables. Need to follow up with design team by Friday.",
+                tags: ["work", "meeting", "important"],
+                folder: "work",
+                pinned: true,
+                favorite: false,
+                reminder: "2023-10-15T14:30",
+                createdAt: "2023-10-10T09:30:00",
+                updatedAt: "2023-10-10T09:30:00",
+                type: "text"
+            },
+            {
+                id: 2,
+                title: "Shopping List",
+                content: "Milk, Eggs, Bread, Fruits, Vegetables, Coffee",
+                tags: ["personal", "to-do"],
+                folder: "personal",
+                pinned: false,
+                favorite: true,
+                reminder: null,
+                createdAt: "2023-10-09T18:45:00",
+                updatedAt: "2023-10-09T18:45:00",
+                type: "text"
+            },
+            {
+                id: 3,
+                title: "Project Ideas",
+                content: "1. Mobile app for note-taking with AI features\n2. Browser extension for productivity\n3. Smart home automation system",
+                tags: ["ideas", "project"],
+                folder: "ideas",
+                pinned: false,
+                favorite: false,
+                reminder: null,
+                createdAt: "2023-10-08T11:20:00",
+                updatedAt: "2023-10-08T11:20:00",
+                type: "text"
+            },
+            {
+                id: 4,
+                title: "Book Recommendations",
+                content: "1. Atomic Habits by James Clear\n2. Deep Work by Cal Newport\n3. The Psychology of Money by Morgan Housel",
+                tags: ["personal", "research"],
+                folder: "personal",
+                pinned: true,
+                favorite: false,
+                reminder: null,
+                createdAt: "2023-10-07T15:10:00",
+                updatedAt: "2023-10-07T15:10:00",
+                type: "text"
+            }
+        ];
+
+        // App state
+        let notes = JSON.parse(localStorage.getItem('scribblysara-notes')) || sampleNotes;
+        let currentFolder = 'all';
+        let searchQuery = '';
+        let currentNoteId = null;
+        let isEditing = false;
+        let isDarkMode = false;
+
+        // DOM elements
+        const notesContainer = document.getElementById('notes-container');
+        const searchInput = document.getElementById('search-input');
+        const textNoteBtn = document.getElementById('text-note-btn');
+        const sketchNoteBtn = document.getElementById('sketch-note-btn');
+        const reminderBtn = document.getElementById('reminder-btn');
+        const voiceNoteBtn = document.getElementById('voice-note-btn');
+        const noteModal = document.getElementById('note-modal');
+        const sketchModal = document.getElementById('sketch-modal');
+        const closeModal = document.getElementById('close-modal');
+        const closeSketch = document.getElementById('close-sketch');
+        const cancelNote = document.getElementById('cancel-note');
+        const saveNote = document.getElementById('save-note');
+        const cancelSketch = document.getElementById('cancel-sketch');
+        const saveSketch = document.getElementById('save-sketch');
+        const noteTitle = document.getElementById('note-title');
+        const noteContent = document.getElementById('note-content');
+        const noteTags = document.getElementById('note-tags');
+        const noteFolder = document.getElementById('note-folder');
+        const noteReminder = document.getElementById('note-reminder');
+        const reminderDate = document.getElementById('reminder-date');
+        const currentFolderElement = document.getElementById('current-folder');
+        const folderItems = document.querySelectorAll('.folder-item');
+        const tagItems = document.querySelectorAll('.tag-item');
+        const newFolderBtn = document.getElementById('new-folder-btn');
+        const newTagBtn = document.getElementById('new-tag-btn');
+        const themeToggle = document.getElementById('theme-toggle');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notification-text');
+        const sketchCanvas = document.getElementById('sketch-canvas');
+        const sketchTitle = document.getElementById('sketch-title');
+        const colorPicker = document.getElementById('color-picker');
+        const brushSize = document.getElementById('brush-size');
+        const brushSizeValue = document.getElementById('brush-size-value');
+
+        // Initialize the app
+        function init() {
+            renderNotes();
+            setupEventListeners();
+            setupSketchCanvas();
+            checkReminders();
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            textNoteBtn.addEventListener('click', openNewNoteModal);
+            sketchNoteBtn.addEventListener('click', openSketchModal);
+            reminderBtn.addEventListener('click', setQuickReminder);
+            voiceNoteBtn.addEventListener('click', startVoiceNote);
+            
+            closeModal.addEventListener('click', closeNoteModal);
+            cancelNote.addEventListener('click', closeNoteModal);
+            saveNote.addEventListener('click', saveNoteHandler);
+            closeSketch.addEventListener('click', closeSketchModal);
+            cancelSketch.addEventListener('click', closeSketchModal);
+            saveSketch.addEventListener('click', saveSketchHandler);
+            
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderNotes();
+            });
+
+            noteReminder.addEventListener('change', (e) => {
+                reminderDate.style.display = e.target.checked ? 'block' : 'none';
+            });
+
+            folderItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    folderItems.forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    currentFolder = item.dataset.folder;
+                    currentFolderElement.textContent = item.querySelector('span').textContent;
+                    renderNotes();
+                });
+            });
+
+            tagItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    tagItems.forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    searchQuery = item.dataset.tag;
+                    searchInput.value = item.querySelector('span').textContent;
+                    renderNotes();
+                });
+            });
+
+            newFolderBtn.addEventListener('click', createNewFolder);
+            newTagBtn.addEventListener('click', createNewTag);
+            
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            brushSize.addEventListener('input', (e) => {
+                brushSizeValue.textContent = `${e.target.value}px`;
+            });
+
+            // Sketch tools
+            const sketchTools = document.querySelectorAll('.sketch-tools button');
+            sketchTools.forEach(tool => {
+                tool.addEventListener('click', () => {
+                    sketchTools.forEach(t => t.classList.remove('active'));
+                    tool.classList.add('active');
+                });
+            });
+        }
+
+        // Setup sketch canvas
+        function setupSketchCanvas() {
+            const ctx = sketchCanvas.getContext('2d');
+            let isDrawing = false;
+            let lastX = 0;
+            let lastY = 0;
+            let currentTool = 'pen';
+            let currentColor = colorPicker.value;
+            let currentBrushSize = brushSize.value;
+
+            // Set canvas background to white
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+
+            sketchCanvas.addEventListener('mousedown', startDrawing);
+            sketchCanvas.addEventListener('mousemove', draw);
+            sketchCanvas.addEventListener('mouseup', stopDrawing);
+            sketchCanvas.addEventListener('mouseout', stopDrawing);
+
+            colorPicker.addEventListener('input', (e) => {
+                currentColor = e.target.value;
+            });
+
+            brushSize.addEventListener('input', (e) => {
+                currentBrushSize = e.target.value;
+            });
+
+            function startDrawing(e) {
+                isDrawing = true;
+                [lastX, lastY] = [e.offsetX, e.offsetY];
+            }
+
+            function draw(e) {
+                if (!isDrawing) return;
+                
+                ctx.strokeStyle = currentColor;
+                ctx.lineWidth = currentBrushSize;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(e.offsetX, e.offsetY);
+                ctx.stroke();
+                
+                [lastX, lastY] = [e.offsetX, e.offsetY];
+            }
+
+            function stopDrawing() {
+                isDrawing = false;
+            }
+        }
+
+        // Render notes based on current folder and search query
+        function renderNotes() {
+            notesContainer.innerHTML = '';
+            
+            let filteredNotes = notes;
+            
+            // Filter by folder
+            if (currentFolder !== 'all') {
+                if (currentFolder === 'favorites') {
+                    filteredNotes = filteredNotes.filter(note => note.favorite);
+                } else if (currentFolder === 'pinned') {
+                    filteredNotes = filteredNotes.filter(note => note.pinned);
+                } else if (currentFolder === 'reminders') {
+                    filteredNotes = filteredNotes.filter(note => note.reminder);
+                } else {
+                    filteredNotes = filteredNotes.filter(note => note.folder === currentFolder);
+                }
+            }
+            
+            // Filter by search query
+            if (searchQuery) {
+                filteredNotes = filteredNotes.filter(note => 
+                    note.title.toLowerCase().includes(searchQuery) ||
+                    note.content.toLowerCase().includes(searchQuery) ||
+                    note.tags.some(tag => tag.toLowerCase().includes(searchQuery))
+                );
+            }
+            
+            if (filteredNotes.length === 0) {
+                notesContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-sticky-note"></i>
+                        <h3>No notes found</h3>
+                        <p>Try changing your search or create a new note</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredNotes.forEach(note => {
+                const noteElement = createNoteElement(note);
+                notesContainer.appendChild(noteElement);
+            });
+        }
+
+        // Create a note element
+        function createNoteElement(note) {
+            const noteElement = document.createElement('div');
+            noteElement.className = 'note-card';
+            if (note.pinned) noteElement.classList.add('pinned');
+            if (note.favorite) noteElement.classList.add('favorite');
+            
+            const tagsHtml = note.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+            
+            const reminderHtml = note.reminder ? 
+                `<div class="note-reminder">
+                    <i class="fas fa-bell"></i>
+                    <span>${new Date(note.reminder).toLocaleString()}</span>
+                </div>` : '';
+            
+            noteElement.innerHTML = `
+                <div class="note-header">
+                    <div class="note-title">${note.title}</div>
+                    <div class="note-actions">
+                        <button class="favorite" data-id="${note.id}">
+                            <i class="${note.favorite ? 'fas fa-star' : 'far fa-star'}"></i>
+                        </button>
+                        <button class="pin" data-id="${note.id}">
+                            <i class="fas fa-thumbtack"></i>
+                        </button>
+                        <button class="edit" data-id="${note.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="delete" data-id="${note.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="note-content">${note.content}</div>
+                <div class="note-tags">${tagsHtml}</div>
+                <div class="note-footer">
+                    ${reminderHtml}
+                    <div class="note-date">${new Date(note.updatedAt).toLocaleDateString()}</div>
+                </div>
+            `;
+            
+            // Add event listeners to note actions
+            noteElement.querySelector('.favorite').addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleFavorite(note.id);
+            });
+            
+            noteElement.querySelector('.pin').addEventListener('click', (e) => {
+                e.stopPropagation();
+                togglePin(note.id);
+            });
+            
+            noteElement.querySelector('.edit').addEventListener('click', (e) => {
+                e.stopPropagation();
+                editNote(note.id);
+            });
+            
+            noteElement.querySelector('.delete').addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteNote(note.id);
+            });
+            
+            noteElement.addEventListener('click', () => {
+                viewNote(note.id);
+            });
+            
+            return noteElement;
+        }
+
+        // Open new note modal
+        function openNewNoteModal() {
+            isEditing = false;
+            currentNoteId = null;
+            document.getElementById('modal-title').textContent = 'New Note';
+            noteTitle.value = '';
+            noteContent.value = '';
+            noteTags.value = '';
+            noteFolder.value = 'all';
+            noteReminder.checked = false;
+            reminderDate.style.display = 'none';
+            noteModal.style.display = 'flex';
+        }
+
+        // Open sketch modal
+        function openSketchModal() {
+            sketchModal.style.display = 'flex';
+        }
+
+        // Set quick reminder
+        function setQuickReminder() {
+            const reminderTime = prompt('Set reminder
